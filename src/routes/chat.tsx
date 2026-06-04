@@ -98,7 +98,7 @@ function ChatPage() {
                   if (m.role === "user") {
                     return (
                       <Message key={m.id} from="user">
-                        <MessageContent className="bg-primary text-primary-foreground">
+                        <MessageContent className="group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground">
                           {text}
                         </MessageContent>
                       </Message>
@@ -106,7 +106,7 @@ function ChatPage() {
                   }
                   return (
                     <Message key={m.id} from="assistant">
-                      <MessageContent variant="flat" className="px-0">
+                      <MessageContent className="px-0">
                         <MessageResponse>{text || " "}</MessageResponse>
                       </MessageContent>
                     </Message>
@@ -114,7 +114,7 @@ function ChatPage() {
                 })}
                 {status === "submitted" && (
                   <Message from="assistant">
-                    <MessageContent variant="flat" className="px-0">
+                    <MessageContent className="px-0">
                       <Shimmer>{t("chat.thinking")}</Shimmer>
                     </MessageContent>
                   </Message>
@@ -127,10 +127,8 @@ function ChatPage() {
       </div>
 
       <PromptInput
-        onSubmit={(e) => {
-          // PromptInput sends submit payload via callback; intercept native to also handle
-          e?.preventDefault?.();
-          send(input);
+        onSubmit={(msg) => {
+          send(msg.text ?? input);
         }}
         className="mt-3"
       >
