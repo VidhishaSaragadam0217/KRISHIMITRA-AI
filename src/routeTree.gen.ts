@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WeatherRouteImport } from './routes/weather'
+import { Route as MarketRouteImport } from './routes/market'
 import { Route as DiseaseDetectionRouteImport } from './routes/disease-detection'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as IndexRouteImport } from './routes/index'
@@ -18,6 +19,11 @@ import { Route as ApiChatRouteImport } from './routes/api/chat'
 const WeatherRoute = WeatherRouteImport.update({
   id: '/weather',
   path: '/weather',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketRoute = MarketRouteImport.update({
+  id: '/market',
+  path: '/market',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DiseaseDetectionRoute = DiseaseDetectionRouteImport.update({
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/chat': typeof ChatRoute
   '/disease-detection': typeof DiseaseDetectionRoute
+  '/market': typeof MarketRoute
   '/weather': typeof WeatherRoute
   '/api/chat': typeof ApiChatRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/chat': typeof ChatRoute
   '/disease-detection': typeof DiseaseDetectionRoute
+  '/market': typeof MarketRoute
   '/weather': typeof WeatherRoute
   '/api/chat': typeof ApiChatRoute
 }
@@ -60,19 +68,33 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/chat': typeof ChatRoute
   '/disease-detection': typeof DiseaseDetectionRoute
+  '/market': typeof MarketRoute
   '/weather': typeof WeatherRoute
   '/api/chat': typeof ApiChatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/chat' | '/disease-detection' | '/weather' | '/api/chat'
+  fullPaths:
+    | '/'
+    | '/chat'
+    | '/disease-detection'
+    | '/market'
+    | '/weather'
+    | '/api/chat'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/chat' | '/disease-detection' | '/weather' | '/api/chat'
+  to:
+    | '/'
+    | '/chat'
+    | '/disease-detection'
+    | '/market'
+    | '/weather'
+    | '/api/chat'
   id:
     | '__root__'
     | '/'
     | '/chat'
     | '/disease-detection'
+    | '/market'
     | '/weather'
     | '/api/chat'
   fileRoutesById: FileRoutesById
@@ -81,6 +103,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ChatRoute: typeof ChatRoute
   DiseaseDetectionRoute: typeof DiseaseDetectionRoute
+  MarketRoute: typeof MarketRoute
   WeatherRoute: typeof WeatherRoute
   ApiChatRoute: typeof ApiChatRoute
 }
@@ -92,6 +115,13 @@ declare module '@tanstack/react-router' {
       path: '/weather'
       fullPath: '/weather'
       preLoaderRoute: typeof WeatherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/market': {
+      id: '/market'
+      path: '/market'
+      fullPath: '/market'
+      preLoaderRoute: typeof MarketRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/disease-detection': {
@@ -129,6 +159,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ChatRoute: ChatRoute,
   DiseaseDetectionRoute: DiseaseDetectionRoute,
+  MarketRoute: MarketRoute,
   WeatherRoute: WeatherRoute,
   ApiChatRoute: ApiChatRoute,
 }
