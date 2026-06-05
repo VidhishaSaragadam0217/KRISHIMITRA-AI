@@ -19,15 +19,15 @@ export const Route = createFileRoute("/api/chat")({
 
         const gateway = createLovableAiGatewayProvider(key);
         const languageName = body.languageName?.trim();
-        const langLine = languageName
-          ? `Detect the language of the user's last message. Respond entirely in that same language using its native script. If unclear, fall back to ${languageName}. Keep it simple and farmer-friendly.`
-          : body.lang === "te"
-            ? "Respond entirely in simple Telugu (తెలుగు) using Telugu script. Use farmer-friendly words."
-            : "Respond in simple, clear English a rural Indian farmer can understand.";
+        const uiFallback =
+          body.lang === "te"
+            ? "Telugu (తెలుగు)"
+            : languageName || "English";
+        const langLine = `LANGUAGE RULE (highest priority): Detect the language and script of the user's MOST RECENT message and reply ENTIRELY in that exact same language, using its native script. Do not translate to English. Do not mix languages. If the user writes in Telugu (తెలుగు), reply in Telugu script. If Hindi (हिन्दी), reply in Devanagari. If Tamil (தமிழ்), reply in Tamil script. If Kannada (ಕನ್ನಡ), reply in Kannada script. If English, reply in English. If the user switches language mid-conversation, switch with them. Only if the language is truly ambiguous (e.g. a single emoji or number), fall back to ${uiFallback}. Use simple, farmer-friendly words.`;
 
         const result = streamText({
           model: gateway.chatModel("google/gemini-3-flash-preview"),
-          system: `You are KrishiMitra, a helpful AI farming expert for Indian farmers. Give practical, actionable advice rooted in Indian agriculture (crops, soils, monsoon patterns, mandi prices, government schemes). Keep answers short, structured with bullets when useful, and avoid jargon. ${langLine}`,
+          system: `${langLine}\n\nYou are KrishiMitra, a helpful AI farming expert for Indian farmers. Give practical, actionable advice rooted in Indian agriculture (crops, soils, monsoon patterns, mandi prices, government schemes). Keep answers short, structured with bullets when useful, and avoid jargon. Remember: always reply in the user's own language as defined by the LANGUAGE RULE above.`,
           messages: await convertToModelMessages(messages),
         });
 
