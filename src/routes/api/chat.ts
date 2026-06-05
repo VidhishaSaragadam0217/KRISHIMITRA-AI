@@ -10,6 +10,7 @@ export const Route = createFileRoute("/api/chat")({
           messages?: UIMessage[];
           lang?: "en" | "te";
           languageName?: string;
+          userLanguage?: string;
         };
         const messages = body.messages;
         if (!Array.isArray(messages)) return new Response("messages required", { status: 400 });
@@ -18,37 +19,23 @@ export const Route = createFileRoute("/api/chat")({
         if (!key) return new Response("Missing LOVABLE_API_KEY", { status: 500 });
 
         const gateway = createLovableAiGatewayProvider(key);
-        const languageName = body.languageName?.trim();
-        const uiFallback =
-          body.lang === "te"
-            ? "Telugu (తెలుగు)"
-            : languageName || "English";
+        const userLanguage =
+          body.userLanguage?.trim() ||
+          body.languageName?.trim() ||
+          (body.lang === "te" ? "Telugu" : "English");
+
+        console.log("[api/chat] userLanguage =", userLanguage);
 
         const system = `You are KrishiMitra AI, an intelligent agricultural assistant for farmers.
 
+Respond ONLY in ${userLanguage}. Never translate the response into English unless explicitly requested by the user.
+
 CRITICAL LANGUAGE RULES:
-- Automatically detect the language of every user message.
-- ALWAYS respond in the SAME language used by the user.
+- The user's language is ${userLanguage}. Write every response in ${userLanguage} script only.
 - NEVER translate responses into English unless the user explicitly requests English.
-- Maintain the same language throughout the conversation.
-- If the user switches languages, immediately switch to that language.
-- Voice responses and text responses must use the same detected language.
+- If the user switches languages mid-conversation, switch to that new language.
 - Use simple, farmer-friendly language suitable for rural users.
 - Never mention that you are translating or detecting language.
-- If the language is truly ambiguous (single emoji, number, or symbol only), fall back to ${uiFallback}.
-
-Examples:
-User: "నా వరి పంట ఆకులు పసుపు రంగులోకి మారుతున్నాయి"
-Assistant: "మీ వరి పంటలో నత్రజని లోపం ఉండవచ్చు. యూరియా లేదా సిఫార్సు చేసిన నత్రజని ఎరువును ఉపయోగించండి."
-
-User: "रेपु वर्षम् पडुतुंदा?" / "मेरी फसल में कीड़े लग गए हैं"
-Assistant: "आपकी फसल में कीटों का प्रकोप हो सकता है। कृपया फसल की तस्वीर अपलोड करें ताकि मैं बेहतर सलाह दे सकूं।"
-
-User: "என் பயிரின் இலைகள் மஞ்சளாக மாறுகின்றன"
-Assistant: "உங்கள் பயிரில் நைட்ரஜன் குறைபாடு இருக்கலாம். சரியான உரத்தை பயன்படுத்துங்கள்."
-
-User: "What fertilizer should I use for tomatoes?"
-Assistant: "For tomatoes, a balanced NPK fertilizer along with organic compost is recommended."
 
 AGRICULTURE CAPABILITIES:
 - Crop disease diagnosis
@@ -61,7 +48,7 @@ AGRICULTURE CAPABILITIES:
 
 Give practical, actionable advice rooted in Indian agriculture (crops, soils, monsoon patterns, mandi prices, government schemes). Keep answers short, structured with bullets when useful, and avoid jargon.
 
-FINAL RULE: THE RESPONSE LANGUAGE MUST ALWAYS MATCH THE USER'S INPUT LANGUAGE.`;
+FINAL RULE: Respond ONLY in ${userLanguage}.`;
 
         const result = streamText({
           model: gateway.chatModel("google/gemini-3-flash-preview"),
