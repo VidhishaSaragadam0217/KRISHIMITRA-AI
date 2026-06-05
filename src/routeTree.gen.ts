@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WeatherRouteImport } from './routes/weather'
+import { Route as VoiceRouteImport } from './routes/voice'
 import { Route as SchemesRouteImport } from './routes/schemes'
 import { Route as OrganicRouteImport } from './routes/organic'
 import { Route as MarketRouteImport } from './routes/market'
@@ -21,6 +22,11 @@ import { Route as ApiChatRouteImport } from './routes/api/chat'
 const WeatherRoute = WeatherRouteImport.update({
   id: '/weather',
   path: '/weather',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VoiceRoute = VoiceRouteImport.update({
+  id: '/voice',
+  path: '/voice',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SchemesRoute = SchemesRouteImport.update({
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/market': typeof MarketRoute
   '/organic': typeof OrganicRoute
   '/schemes': typeof SchemesRoute
+  '/voice': typeof VoiceRoute
   '/weather': typeof WeatherRoute
   '/api/chat': typeof ApiChatRoute
 }
@@ -76,6 +83,7 @@ export interface FileRoutesByTo {
   '/market': typeof MarketRoute
   '/organic': typeof OrganicRoute
   '/schemes': typeof SchemesRoute
+  '/voice': typeof VoiceRoute
   '/weather': typeof WeatherRoute
   '/api/chat': typeof ApiChatRoute
 }
@@ -87,6 +95,7 @@ export interface FileRoutesById {
   '/market': typeof MarketRoute
   '/organic': typeof OrganicRoute
   '/schemes': typeof SchemesRoute
+  '/voice': typeof VoiceRoute
   '/weather': typeof WeatherRoute
   '/api/chat': typeof ApiChatRoute
 }
@@ -99,6 +108,7 @@ export interface FileRouteTypes {
     | '/market'
     | '/organic'
     | '/schemes'
+    | '/voice'
     | '/weather'
     | '/api/chat'
   fileRoutesByTo: FileRoutesByTo
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
     | '/market'
     | '/organic'
     | '/schemes'
+    | '/voice'
     | '/weather'
     | '/api/chat'
   id:
@@ -119,6 +130,7 @@ export interface FileRouteTypes {
     | '/market'
     | '/organic'
     | '/schemes'
+    | '/voice'
     | '/weather'
     | '/api/chat'
   fileRoutesById: FileRoutesById
@@ -130,6 +142,7 @@ export interface RootRouteChildren {
   MarketRoute: typeof MarketRoute
   OrganicRoute: typeof OrganicRoute
   SchemesRoute: typeof SchemesRoute
+  VoiceRoute: typeof VoiceRoute
   WeatherRoute: typeof WeatherRoute
   ApiChatRoute: typeof ApiChatRoute
 }
@@ -141,6 +154,13 @@ declare module '@tanstack/react-router' {
       path: '/weather'
       fullPath: '/weather'
       preLoaderRoute: typeof WeatherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/voice': {
+      id: '/voice'
+      path: '/voice'
+      fullPath: '/voice'
+      preLoaderRoute: typeof VoiceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/schemes': {
@@ -202,6 +222,7 @@ const rootRouteChildren: RootRouteChildren = {
   MarketRoute: MarketRoute,
   OrganicRoute: OrganicRoute,
   SchemesRoute: SchemesRoute,
+  VoiceRoute: VoiceRoute,
   WeatherRoute: WeatherRoute,
   ApiChatRoute: ApiChatRoute,
 }
