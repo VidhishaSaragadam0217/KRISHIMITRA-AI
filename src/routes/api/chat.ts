@@ -6,7 +6,11 @@ export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const body = (await request.json()) as { messages?: UIMessage[]; lang?: "en" | "te" };
+        const body = (await request.json()) as {
+          messages?: UIMessage[];
+          lang?: "en" | "te";
+          languageName?: string;
+        };
         const messages = body.messages;
         if (!Array.isArray(messages)) return new Response("messages required", { status: 400 });
 
@@ -14,8 +18,10 @@ export const Route = createFileRoute("/api/chat")({
         if (!key) return new Response("Missing LOVABLE_API_KEY", { status: 500 });
 
         const gateway = createLovableAiGatewayProvider(key);
-        const langLine =
-          body.lang === "te"
+        const languageName = body.languageName?.trim();
+        const langLine = languageName
+          ? `Detect the language of the user's last message. Respond entirely in that same language using its native script. If unclear, fall back to ${languageName}. Keep it simple and farmer-friendly.`
+          : body.lang === "te"
             ? "Respond entirely in simple Telugu (తెలుగు) using Telugu script. Use farmer-friendly words."
             : "Respond in simple, clear English a rural Indian farmer can understand.";
 
