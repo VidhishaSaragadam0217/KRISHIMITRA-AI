@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useLang } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { detectLanguage, LANG_TO_BCP47, type UserLanguage } from "@/lib/detectLanguage";
 
 export const Route = createFileRoute("/voice")({
   head: () => ({
@@ -75,6 +76,10 @@ function VoicePage() {
   const [muted, setMuted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [input, setInput] = useState("");
+  const [userLanguage, setUserLanguage] = useState<UserLanguage>(
+    (voiceLang.label as UserLanguage) ?? "English",
+  );
+  const [lastUserInput, setLastUserInput] = useState("");
 
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const spokenIdsRef = useRef<Set<string>>(new Set());
@@ -84,9 +89,9 @@ function VoicePage() {
     () =>
       new DefaultChatTransport({
         api: "/api/chat",
-        body: { lang: uiLang, languageName: voiceLang.promptName },
+        body: { lang: uiLang, languageName: voiceLang.promptName, userLanguage },
       }),
-    [uiLang, voiceLang.promptName],
+    [uiLang, voiceLang.promptName, userLanguage],
   );
 
   const { messages, sendMessage, status, setMessages } = useChat({
@@ -95,6 +100,18 @@ function VoicePage() {
   });
 
   const isBusy = status === "submitted" || status === "streaming";
+
+  const submit = (text: string) => {
+    const detected = detectLanguage(text);
+    setUserLanguage(detected);
+    setLastUserInput(text);
+    const ttsLang = LANG_TO_BCP47[detected];
+    console.log("[voice] userInput =", text);
+    console.log("[voice] detectedLanguage =", detected);
+    console.log("[voice] aiRequestLanguage =", detected);
+    console.log("[voice] ttsLang =", ttsLang);
+    void sendMessage({ text });
+  };
 
   // Auto-speak finished assistant messages
   useEffect(() => {
@@ -105,9 +122,12 @@ function VoicePage() {
     if (spokenIdsRef.current.has(last.id)) return;
     const text = last.parts.map((p) => (p.type === "text" ? p.text : "")).join("").trim();
     if (!text) return;
+    const responseLang = detectLanguage(text);
+    console.log("[voice] aiResponse =", text);
+    console.log("[voice] aiResponseLanguage =", responseLang);
     spokenIdsRef.current.add(last.id);
-    speak(text, voiceLang.code);
-  }, [messages, isBusy, muted, voiceLang.code]);
+    speak(text, LANG_TO_BCP47[responseLang]);
+  }, [messages, isBusy, muted]);
 
   useEffect(() => {
     return () => {
@@ -159,7 +179,7 @@ function VoicePage() {
       setListening(false);
       setInterim("");
       const text = finalText.trim();
-      if (text) void sendMessage({ text });
+      if (text) submit(text);
     };
     recognitionRef.current = rec;
     setListening(true);
@@ -173,7 +193,7 @@ function VoicePage() {
   const handleTextSend = () => {
     const text = input.trim();
     if (!text || isBusy) return;
-    void sendMessage({ text });
+    submit(text);
     setInput("");
   };
 
@@ -321,6 +341,42 @@ function VoicePage() {
             <Send className="h-4 w-4" />
           </Button>
         </div>
+
+        <DebugPanel
+          userInput={lastUserInput}
+          detected={userLanguage}
+          requestLang={userLanguage}
+          response={(() => {
+            const last = [...messages].reverse().find((m) => m.role === "assistant");
+            return last ? last.parts.map((p) => (p.type === "text" ? p.text : "")).join("") : "";
+          })()}
+        />
+      </div>
+    </div>
+  );
+}
+
+function DebugPanel({
+  userInput,
+  detected,
+  requestLang,
+  response,
+}: {
+  userInput: string;
+  detected: string;
+  requestLang: string;
+  response: string;
+}) {
+  const responseLang = response ? detectLanguage(response) : "—";
+  return (
+    <div className="mt-4 w-full rounded-xl border border-dashed border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+      <div className="mb-1 font-semibold text-foreground">Debug</div>
+      <div><span className="font-medium">User Input:</span> {userInput || "—"}</div>
+      <div><span className="font-medium">Detected Language:</span> {detected}</div>
+      <div><span className="font-medium">AI Request Language:</span> {requestLang}</div>
+      <div><span className="font-medium">AI Response Language:</span> {responseLang}</div>
+      <div className="mt-1 max-h-24 overflow-auto whitespace-pre-wrap">
+        <span className="font-medium">AI Response:</span> {response || "—"}
       </div>
     </div>
   );

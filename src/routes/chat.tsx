@@ -4,6 +4,7 @@ import { DefaultChatTransport } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Bot, Sparkles, Trash2 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { detectLanguage, type UserLanguage } from "@/lib/detectLanguage";
 import { Conversation, ConversationContent, ConversationEmptyState, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputTextarea, PromptInputSubmit, PromptInputFooter } from "@/components/ai-elements/prompt-input";
@@ -24,14 +25,18 @@ function ChatPage() {
   const { t, lang } = useLang();
   const [input, setInput] = useState("");
   const taRef = useRef<HTMLTextAreaElement | null>(null);
+  const [userLanguage, setUserLanguage] = useState<UserLanguage>(
+    lang === "te" ? "Telugu" : "English",
+  );
+  const [lastUserInput, setLastUserInput] = useState("");
 
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
         api: "/api/chat",
-        body: { lang },
+        body: { lang, userLanguage },
       }),
-    [lang],
+    [lang, userLanguage],
   );
 
   const { messages, sendMessage, status, setMessages } = useChat({ id: "krishimitra-chat", transport });
@@ -45,9 +50,28 @@ function ChatPage() {
   const send = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || isBusy) return;
+    const detected = detectLanguage(trimmed);
+    setUserLanguage(detected);
+    setLastUserInput(trimmed);
+    console.log("[chat] userInput =", trimmed);
+    console.log("[chat] detectedLanguage =", detected);
+    console.log("[chat] aiRequestLanguage =", detected);
     void sendMessage({ text: trimmed });
     setInput("");
   };
+
+  const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
+  const lastAssistantText = lastAssistant
+    ? lastAssistant.parts.map((p) => (p.type === "text" ? p.text : "")).join("")
+    : "";
+  const responseLang = lastAssistantText ? detectLanguage(lastAssistantText) : "—";
+  useEffect(() => {
+    if (lastAssistantText && !isBusy) {
+      console.log("[chat] aiResponse =", lastAssistantText);
+      console.log("[chat] aiResponseLanguage =", responseLang);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastAssistantText, isBusy]);
 
   const suggestions = [t("chat.suggest1"), t("chat.suggest2"), t("chat.suggest3")];
 
@@ -142,6 +166,17 @@ function ChatPage() {
           <PromptInputSubmit status={status} disabled={!input.trim() || isBusy} />
         </PromptInputFooter>
       </PromptInput>
+
+      <div className="mt-3 rounded-xl border border-dashed border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+        <div className="mb-1 font-semibold text-foreground">Debug</div>
+        <div><span className="font-medium">User Input:</span> {lastUserInput || "—"}</div>
+        <div><span className="font-medium">Detected Language:</span> {userLanguage}</div>
+        <div><span className="font-medium">AI Request Language:</span> {userLanguage}</div>
+        <div><span className="font-medium">AI Response Language:</span> {responseLang}</div>
+        <div className="mt-1 max-h-24 overflow-auto whitespace-pre-wrap">
+          <span className="font-medium">AI Response:</span> {lastAssistantText || "—"}
+        </div>
+      </div>
     </div>
   );
 }
