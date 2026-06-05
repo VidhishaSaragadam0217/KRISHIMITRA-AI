@@ -12,6 +12,7 @@ export function Header() {
     { to: "/", key: "nav.home" },
     { to: "/disease-detection", key: "nav.disease" },
     { to: "/chat", key: "nav.chat" },
+    { to: "/voice", key: "nav.voice" },
     { to: "/weather", key: "nav.weather" },
     { to: "/market", key: "nav.market" },
     { to: "/schemes", key: "nav.schemes" },
