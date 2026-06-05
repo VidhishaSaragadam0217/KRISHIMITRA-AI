@@ -14,6 +14,8 @@ export function Header() {
     { to: "/chat", key: "nav.chat" },
     { to: "/weather", key: "nav.weather" },
     { to: "/market", key: "nav.market" },
+    { to: "/schemes", key: "nav.schemes" },
+    { to: "/organic", key: "nav.organic" },
   ];
 
   return (

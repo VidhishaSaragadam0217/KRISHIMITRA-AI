@@ -12,6 +12,8 @@ export const dict: Dict = {
   "nav.chat": { en: "AI Expert", te: "AI నిపుణుడు" },
   "nav.weather": { en: "Weather", te: "వాతావరణం" },
   "nav.market": { en: "Market Prices", te: "మార్కెట్ ధరలు" },
+  "nav.schemes": { en: "Schemes", te: "పథకాలు" },
+  "nav.organic": { en: "Organic Tips", te: "సేంద్రీయ చిట్కాలు" },
   "hero.title": { en: "Empowering Farmers with AI", te: "AIతో రైతులకు సాధికారత" },
   "hero.sub": {
     en: "Get crop disease detection, weather forecasts, market prices, and expert farming guidance — all in one place.",

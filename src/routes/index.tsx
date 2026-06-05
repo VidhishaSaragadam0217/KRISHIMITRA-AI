@@ -29,8 +29,8 @@ function Index() {
     { icon: CloudSun, titleKey: "feat.weather", descKey: "feat.weather.d", to: "/weather", tone: "from-accent/20 to-accent/5" },
     { icon: TrendingUp, titleKey: "feat.market", descKey: "feat.market.d", to: "/market", tone: "from-earth/20 to-earth/5" },
     { icon: Bot, titleKey: "feat.expert", descKey: "feat.expert.d", to: "/chat", tone: "from-primary/15 to-primary/5" },
-    { icon: Landmark, titleKey: "feat.schemes", descKey: "feat.schemes.d", tone: "from-secondary to-secondary/40" },
-    { icon: Leaf, titleKey: "feat.organic", descKey: "feat.organic.d", tone: "from-primary/20 to-secondary/30" },
+    { icon: Landmark, titleKey: "feat.schemes", descKey: "feat.schemes.d", to: "/schemes", tone: "from-secondary to-secondary/40" },
+    { icon: Leaf, titleKey: "feat.organic", descKey: "feat.organic.d", to: "/organic", tone: "from-primary/20 to-secondary/30" },
   ];
 
   const stats: Array<{ value: string; labelKey: DictKey }> = [
