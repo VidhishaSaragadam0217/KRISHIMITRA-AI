@@ -5,8 +5,16 @@ import { createLovableAiGatewayProvider } from "./ai-gateway.server";
 
 const Input = z.object({
   imageDataUrl: z.string().min(30),
-  lang: z.enum(["en", "te"]).default("en"),
+  lang: z.enum(["en", "te", "hi", "ta", "kn"]).default("en"),
 });
+
+const LANG_MAP: Record<string, string> = {
+  en: "English",
+  te: "Telugu (తెలుగు)",
+  hi: "Hindi (हिन्दी)",
+  ta: "Tamil (தமிழ்)",
+  kn: "Kannada (ಕನ್ನಡ)",
+};
 
 export const analyzeDisease = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => Input.parse(d))
@@ -15,14 +23,19 @@ export const analyzeDisease = createServerFn({ method: "POST" })
     if (!key) throw new Error("Missing LOVABLE_API_KEY");
     const gateway = createLovableAiGatewayProvider(key);
 
-    const langInstruction =
-      data.lang === "te"
-        ? "Respond entirely in simple Telugu (తెలుగు) that a rural Indian farmer can understand. Use Telugu script for all text."
-        : "Respond in simple, clear English that a rural Indian farmer can understand.";
+    const targetLang = LANG_MAP[data.lang] ?? "English";
 
-    const system = `You are an expert plant pathologist for Indian crops. Analyze the photo and identify any disease, pest damage, or nutrient deficiency. ${langInstruction}
+    const system = `You are KrishiMitra AI, an intelligent agricultural assistant for farmers.
 
-Return STRICT JSON only (no markdown fences). Schema:
+CRITICAL LANGUAGE RULES:
+- Respond entirely in simple ${targetLang} that a rural Indian farmer can understand.
+- NEVER translate responses into English unless the user explicitly requests English.
+- Use simple, farmer-friendly language suitable for rural users.
+- Never mention that you are translating or detecting language.
+
+You are an expert plant pathologist for Indian crops. Analyze the photo and identify any disease, pest damage, or nutrient deficiency.
+
+Return STRICT JSON only (no markdown fences). All text values inside the JSON must be in ${targetLang}. Schema:
 {
   "diseaseName": string,
   "confidence": number (0-100),
