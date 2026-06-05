@@ -84,10 +84,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "AI-powered crop disease detection, weather forecasts, market prices and expert guidance for Indian farmers." },
       { name: "author", content: "KrishiMitra AI" },
       { property: "og:title", content: "KrishiMitra AI — Smart Farming Assistant" },
-      { property: "og:description", content: "AI-powered help for Indian farmers in Telugu and English." },
+      { property: "og:description", content: "AI-powered crop disease detection, weather forecasts, market prices and expert guidance for Indian farmers." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "KrishiMitra AI — Smart Farming Assistant" },
+      { name: "twitter:description", content: "AI-powered crop disease detection, weather forecasts, market prices and expert guidance for Indian farmers." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/AXs6AEEefIbEyIv4fKLY0t0ZdgE2/social-images/social-1780639171639-WhatsApp_Image_2026-06-05_at_11.24.49_AM.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/AXs6AEEefIbEyIv4fKLY0t0ZdgE2/social-images/social-1780639171639-WhatsApp_Image_2026-06-05_at_11.24.49_AM.webp" },
     ],
     links: [
       {
